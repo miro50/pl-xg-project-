@@ -69,22 +69,6 @@ In compliance with project requirements, the internal Wyscout event dataset is c
 1. **Official 2017/18 Premier League Final Table**: Used for team-level aggregation, residual analysis, and point correlation.
 2. **Bookmaker Odds (football-data.co.uk)**: Pre-match closing odds used as an external market benchmark for expected match performance.
 
----
 
-## 📖 Citation
-
-If using this repository or derivative works, cite the underlying event dataset:
-> Pappalardo, L., Cintia, P., Rossi, A. et al. *A public data set of spatio-temporal match events in soccer competitions*. **Sci Data 6**, 236 (2019). [https://doi.org/10.1038/s41597-019-0247-7](https://doi.org/10.1038/s41597-019-0247-7) (CC BY 4.0).
-
----
-
-## 👥 Project Team (Group of 6)
-
-| Team Member | Core Focus Area (CRISP-DM) | GitHub / Canvas |
-|---|---|---|
-| *Student 1* | Business & Data Understanding, Event Extraction | - |
-| *Student 2* | Data Preparation & Feature Engineering (Geometry) | - |
-| *Student 3* | Baseline & Logistic Regression Modeling | - |
-| *Student 4* | Random Forest Modeling & Hyperparameter Tuning | - |
 | *Student 5* | Model Evaluation, Calibration & Metrics | - |
 | *Student 6* | Team Aggregation, External Data Join & Final Report | - |
