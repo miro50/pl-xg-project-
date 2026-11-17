@@ -69,6 +69,3 @@ In compliance with project requirements, the internal Wyscout event dataset is c
 1. **Official 2017/18 Premier League Final Table**: Used for team-level aggregation, residual analysis, and point correlation.
 2. **Bookmaker Odds (football-data.co.uk)**: Pre-match closing odds used as an external market benchmark for expected match performance.
 
-
-| *Student 5* | Model Evaluation, Calibration & Metrics | - |
-| *Student 6* | Team Aggregation, External Data Join & Final Report | - |
