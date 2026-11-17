@@ -1,69 +1,84 @@
 # Data Dictionary — Premier League 2017/18 xG Project
 
-Questo documento descrive sia i dati grezzi originali (Wyscout) che le variabili derivate/calcolate introdotte durante la fase di Feature Engineering.
+**Dataset Source**: Wyscout, published in Pappalardo et al. (2019), *Scientific Data*, CC BY 4.0.  
+**Pitch Conventions**: Standard normalized dimensions $x, y \in [0, 100]$. In physical meters: length = $105\text{ m}$ ($x \times 1.05$), width = $68\text{ m}$ ($y \times 0.68$). Attacking direction is always left-to-right (goal center at $x = 105.0\text{ m}, y = 34.0\text{ m}$).
 
 ---
 
-## 1. Dati Grezzi (Raw Data)
+## 1. Raw Event Table (`events/match_<id>.csv`)
 
-### Eventi (`data/raw/events/match_<matchId>.csv`)
-Ogni riga rappresenta un evento verificatosi durante una partita:
+All 380 match files share identical 15 columns:
 
-| Variabile | Tipo | Descrizione |
+| Column | Type | Description |
 |---|---|---|
-| `id` | Integer | Identificativo univoco dell'evento |
-| `matchId` | Integer | ID partita (chiave per `matches.csv`) |
-| `teamId` | Integer | ID squadra che compie l'azione (chiave per `teams.csv`) |
-| `playerId` | Integer | ID calciatore (chiave per `players.csv`). `0` se non associato |
-| `matchPeriod` | String | Periodo di gioco: `1H` (primo tempo) o `2H` (secondo tempo) |
-| `eventSec` | Float | Secondi trascorsi dall'inizio del tempo |
-| `eventId` | Integer | Categoria macro dell'evento (`10` = Shot, `8` = Pass, `3` = Free Kick, ecc.) |
-| `eventName` | String | Nome descrittivo della macro-categoria |
-| `subEventId` | Integer | Sotto-categoria dell'evento (es. `100` Shot, `35` Penalty, `80` Cross) |
-| `subEventName` | String | Nome descrittivo della sotto-categoria |
-| `x_start` | Float | Coordinata X iniziale in percentuale `[0, 100]` (0 = porta propria, 100 = porta avversaria) |
-| `y_start` | Float | Coordinata Y iniziale in percentuale `[0, 100]` (0 = linea laterale sinistra, 100 = destra) |
-| `x_end` | Float | Coordinata X finale in percentuale |
-| `y_end` | Float | Coordinata Y finale in percentuale |
-| `tags` | String | Elenco di tag separati da spazio che descrivono esito e modalità (es. `101 1801 401`) |
-
-### Lookup Principali
-- **`matches.csv`**: data, giornata (`gameweek`), team casa e trasferta, risultato finale e primo tempo.
-- **`players.csv`**: anagrafica giocatori (nome, ruolo, piede preferito, altezza, peso, nazionalità).
-- **`teams.csv`**: anagrafica squadre (nome, città, sigla).
-- **`tags.csv`**: mappatura dei codici tag (es. `101`: Goal, `1801`: Accurate, `401`: Piede sinistro, `402`: Piede destro, `403`: Testa/corpo, `1901`: Contropiede).
+| `id` | Integer | Unique identifier of the event. |
+| `matchId` | Integer | Unique identifier of the match (foreign key to `matches.csv`). |
+| `teamId` | Integer | Team performing the action (foreign key to `teams.csv`). |
+| `playerId` | Integer | Player performing the action (`0` if unassigned; foreign key to `players.csv`). |
+| `matchPeriod` | String | `1H` (first half) or `2H` (second half). |
+| `eventSec` | Float | Timestamp in seconds elapsed since half kickoff. |
+| `eventId` | Integer | High-level event category (`10` = Shot, `3` = Free Kick, `8` = Pass, etc.). |
+| `eventName` | String | Description of the macro event. |
+| `subEventId` | Integer | Specific sub-event code (`100` = Shot, `35` = Penalty, `33` = Free-kick shot). |
+| `subEventName` | String | Description of the sub-event. |
+| `x_start` | Float | Percentage coordinate along pitch length $[0, 100]$. |
+| `y_start` | Float | Percentage coordinate along pitch width $[0, 100]$. |
+| `x_end` | Float | End coordinate $x$ (Note: placeholders `0` or `100` for shots; unusable). |
+| `y_end` | Float | End coordinate $y$ (Note: placeholders `0` or `100` for shots; unusable). |
+| `tags` | String | Space-delimited string of integer tags describing outcomes and descriptors. |
 
 ---
 
-## 2. Dataset Filtrato Tiri (`shots_clean.csv`)
+## 2. Shot Extraction & Filtering Rules
 
-Eventi selezionati con `eventId == 10` (Shot) o `subEventId == 35` (Penalty) o tiri diretti su punizione.
+A shot candidate is identified by meeting any of these criteria:
+- `eventId == 10` (`subEventId == 100`)
+- `eventId == 3` AND `subEventId == 35` (Penalty)
+- `eventId == 3` AND `subEventId == 33` (Direct Free Kick shot)
 
-| Variabile | Tipo | Descrizione |
-|---|---|---|
-| `is_goal` | Binary (0/1) | Target del modello. `1` se il tag `101` è presente ed è un tiro effettivo, altrimenti `0` |
-| `is_penalty` | Binary (0/1) | `1` se tiro da calcio di rigore |
-| `is_header` | Binary (0/1) | `1` se colpo di testa (tag `403`), altrimenti `0` |
-| `is_counter` | Binary (0/1) | `1` se azione da contropiede (tag `1901`) |
-| `body_part` | Categorical | `left_foot`, `right_foot`, `head/other` ricavato dai tag `401`, `402`, `403` |
+### Target Variable
+- `is_goal`: Binary ($1$ if tag `101` is present in `tags`, $0$ otherwise).  
+  *Extraction Rule*: Match `tags` with regular expression `(^|.* )101( .*|$)`.  
+  *Exclusion*: Exclude own goals (`tag 102`) and goalkeeper save attempt events.
 
 ---
 
-## 3. Variabili Derivate & Feature Engineering (`shots_features.csv`)
+## 3. Engineered Features (`shots_features.csv`)
 
-### Conversioni Geometriche
-Assumendo dimensioni standard del campo da gioco di $105 \times 68\text{ metri}$:
-- $x_{\text{m}} = x_{\text{start}} \times 1.05$
-- $y_{\text{m}} = y_{\text{start}} \times 0.68$
-- Centro della porta avversaria: $(x_{\text{goal}}, y_{\text{goal}}) = (105.0, 34.0)$
-- Pali della porta (larghezza porta regolamentare $7.32\text{ metri}$):
-  - Palo sinistro ($P_1$): $(105.0, 34.0 - 3.66) = (105.0, 30.34)$
-  - Palo destro ($P_2$): $(105.0, 34.0 + 3.66) = (105.0, 37.66)$
+### Geometric Variables (Hypothesis H1)
+Target goal line is located at $x = 105\text{ m}$. The goal line center is at $y = 34.0\text{ m}$.  
+Goal width $w = 7.32\text{ m}$. Goal posts are at $P_1 = (105.0, 30.34)$ and $P_2 = (105.0, 37.66)$.
 
-| Feature | Unità | Formula / Definizione |
+Let $(x_m, y_m) = (x_{\text{start}} \times 1.05, y_{\text{start}} \times 0.68)$.
+
+| Feature Name | Type | Formula / Definition | Unit |
+|---|---|---|---|
+| `x_m` | Numeric | $x_{\text{start}} \times 1.05$ | Meters |
+| `y_m` | Numeric | $y_{\text{start}} \times 0.68$ | Meters |
+| `dist_goal_m` | Numeric | $\sqrt{(105.0 - x_m)^2 + (34.0 - y_m)^2}$ | Meters |
+| `dist_center_y_m` | Numeric | $|y_m - 34.0|$ | Meters |
+| `shot_angle_rad` | Numeric | Subtended angle: $\arccos\left(\frac{d_1^2 + d_2^2 - w^2}{2 d_1 d_2}\right)$ where $d_1 = \text{dist}((x_m,y_m), P_1)$ and $d_2 = \text{dist}((x_m,y_m), P_2)$ | Radians |
+| `shot_angle_deg` | Numeric | $\text{shot\_angle\_rad} \times \frac{180}{\pi}$ | Degrees |
+
+### Contextual & Categorical Variables
+Extracted using regex boundary matching on the `tags` column:
+
+| Feature Name | Tag ID | Condition / Definition |
 |---|---|---|
-| `shot_dist_m` | Metri | Distanza euclidea dal centro della porta: $\sqrt{(105 - x_{\text{m}})^2 + (34 - y_{\text{m}})^2}$ |
-| `shot_angle_rad` / `shot_angle_deg` | Gradi/Radianti | Angolo sotteso dai due pali rispetto al punto di tiro: $\theta = \arccos\left(\frac{d_1^2 + d_2^2 - w^2}{2 \cdot d_1 \cdot d_2}\right)$ dove $w = 7.32\text{ m}$ |
-| `dist_center_y` | Metri | Distanza laterale dall'asse centrale del campo: $|y_{\text{m}} - 34.0|$ |
-| `minute` | Integer | Minuto effettivo di gioco (calcolato da `matchPeriod` ed `eventSec`) |
-| `is_strong_foot` | Binary (0/1) | Incrocio tra piede preferito del giocatore (`players.csv`) e piede usato per il tiro |
+| `is_left_foot` | `401` | `1` if tag `401` is present, else `0` |
+| `is_right_foot` | `402` | `1` if tag `402` is present, else `0` |
+| `is_header_body` | `403` | `1` if tag `403` is present, else `0` |
+| `is_counter_attack` | `1901` | `1` if tag `1901` is present, else `0` |
+| `is_penalty` | N/A | `1` if `subEventId == 35`, else `0` |
+| `is_free_kick` | N/A | `1` if `subEventId == 33`, else `0` |
+| `gameweek` | N/A | Match gameweek joined from `matches.csv` ($1 \dots 38$) |
+| `is_train` | Binary | `1` if $\text{gameweek} \le 25$, `0` if $\text{gameweek} \ge 26$ |
+
+---
+
+## 4. Leakage Traps (Strictly Forbidden as Features)
+
+The following attributes occur **after** or **during** the shot outcome and must **never** enter the feature vector:
+- `tags 1201–1223`: Goal mouth coordinates (where the ball landed or was intercepted).
+- `tag 1801` (Accurate / On target) and `tag 1802` (Not accurate / Off target).
+- `x_end`, `y_end`: Placeholder coordinates.
