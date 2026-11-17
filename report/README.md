@@ -1,13 +1,14 @@
-# Report e Figure
+# Project Report and Figures
 
-In questa cartella vengono raccolti:
-- La bozza e la versione finale della relazione tecnica del progetto (`report_draft.md` o file PDF / Word / LaTeX).
-- Slide di presentazione del gruppo.
-- Grafici e figure generati da KNIME o da script di visualizzazione nella sottocartella `figures/`.
+This directory contains:
+- The academic written report drafts and final submission deliverables (`report_draft.md`, final PDF / Word / LaTeX document).
+- Presentation slide deck for the mandatory group defense (17–18 December 2026).
+- Exported diagnostic charts, visual maps, and model evaluation plots in the `figures/` subdirectory.
 
-## Figure Chiave Previste (`figures/`)
-- `pitch_shot_map.png`: mappa termica o scatter plot dei tiri sul campo da gioco.
-- `roc_curves.png`: curve ROC comparative dei vari modelli testati.
-- `calibration_plots.png`: curve di calibrazione delle probabilità previste vs frequenza reale.
-- `top_scorers_xg_vs_goals.png`: confronto tra reti segnate ed Expected Goals per i principali marcatori della stagione (es. Mohamed Salah, Harry Kane, Sergio Agüero).
-- `team_xg_table.png`: classifica della Premier League basata su xG e xGA (Expected Goals Against) vs classifica reale.
+## Key Figures & Visualizations Planned (`figures/`)
+- `pitch_shot_map.png`: Spatial pitch scatter plot or heat map of all shot attempts color-coded by conversion outcome.
+- `roc_curves.png`: Comparative ROC curve plot across Baseline, Logistic Regression, and Random Forest models.
+- `calibration_plots.png`: Reliability diagram (predicted probability deciles vs. observed goal frequencies) comparing model calibration.
+- `top_scorers_xg_vs_goals.png`: Scatter plot comparing actual goals vs. cumulative xG for leading league goalscorers (e.g., Mohamed Salah, Harry Kane, Sergio Agüero).
+- `team_xg_table.png`: Actual Premier League final standings vs. expected standings sorted by Expected Goal Difference (xGD).
+- `points_vs_xg_correlation.png`: Regression plot correlating final league points against actual goal difference vs. expected goal difference.

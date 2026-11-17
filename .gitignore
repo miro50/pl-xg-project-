@@ -20,7 +20,7 @@ knime.log
 hs_err_pid*
 *.bak
 
-# Python / Data Science (se utilizzati script di supporto)
+# Python / Data Science supporting scripts
 __pycache__/
 *.py[cod]
 *$py.class
