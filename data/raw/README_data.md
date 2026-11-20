@@ -16,6 +16,8 @@ location and outcome tags. All files are CSV (comma-separated, UTF-8, with a hea
 | `players.csv` | one player | name, role, foot, height, weight, birth date, nationality |
 | `event_types.csv` | one event type | event and sub-event ids with their names |
 | `tags.csv` | one tag | tag ids with their names, such as 101 Goal or 1801 Accurate |
+| `premier_league_table_2017_18.csv` | one team (external) | official final standings: Pos, W, D, L, GF, GA, GD, Pts |
+| `football_data_odds_2017_18.csv` | one match (external) | pre-match closing odds and implied probabilities from football-data.co.uk |
 
 ## Event columns
 
@@ -99,8 +101,15 @@ Coordinates are not metres. Pitch sizes differ between stadiums; a common approx
 
 ## Source and licence
 
-Pappalardo, L., Cintia, P., Rossi, A., Massucco, E., Ferragina, P., Pedreschi, D. and Giannotti, F.
-(2019). A public data set of spatio-temporal match events in soccer competitions. *Scientific Data* 6,
-236. <https://doi.org/10.1038/s41597-019-0247-7>. Data from <https://figshare.com/collections/Soccer_match_event_dataset/4415000>,
-licensed CC BY 4.0. The published JSON files were converted to CSV: every event value is unchanged,
-and the team and player files were reduced to the Premier League and their main fields. Cite the paper in your report.
+1. **Wyscout Spatio-Temporal Match Event Dataset**:
+   Pappalardo, L., Cintia, P., Rossi, A., Massucco, E., Ferragina, P., Pedreschi, D. and Giannotti, F.
+   (2019). A public data set of spatio-temporal match events in soccer competitions. *Scientific Data* 6,
+   236. <https://doi.org/10.1038/s41597-019-0247-7>. Data from <https://figshare.com/collections/Soccer_match_event_dataset/4415000>,
+   licensed CC BY 4.0. The published JSON files were converted to CSV: every event value is unchanged,
+   and the team and player files were reduced to the Premier League and their main fields. Cite the paper in your report.
+
+2. **External League Standings**:
+   Premier League Official 2017/18 Final Table. Sourced from official league records (`data/raw/premier_league_table_2017_18.csv`).
+
+3. **External Market Benchmark (Bookmaker Odds)**:
+   Football-Data.co.uk (Joseph Buchdahl). Historical betting odds data for the English Premier League 2017/18 season (`data/raw/football_data_odds_2017_18.csv`). Sourced from <https://www.football-data.co.uk/englandm.php> (Division E0). Contains pre-match closing odds used to derive market implied probabilities and benchmark team performance.
