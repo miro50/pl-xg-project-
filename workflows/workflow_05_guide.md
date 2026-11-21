@@ -57,10 +57,32 @@ To satisfy the academic requirement of external cross-validation beyond the Wysc
                                                - defending_diff = xG_against - GA
                                                - net_residual = GD - xGD
                                                               │
-                                      ┌───────────────────────┴───────────────────────┐
-                                      ▼                                               ▼
-                           [Linear Correlation]                          [CSV Writer: team_xg_table.csv]
-                        (Pts, GD, xGD, GF, xG_for)                        (+ External Market Odds Benchmark)
+                                                              │ (Top Input: Main Metrics)
+                                                              ▼
+                                                        [Joiner Node] <── (Bottom Input: Market Odds Stream)
+                                                              │                    │
+                                      ┌───────────────────────┴──────────────┐     │
+                                      ▼                                      ▼     │
+                           [Linear Correlation]                [CSV Writer]        │
+                        (Pts, GD, xGD, GF, xG_for,              (team_xg_table.csv)│
+                              market_xPts)                                         │
+                                                                                   │
+   ┌───────────────────────────────────────────────────────────────────────────────┘
+   │
+   ▼ (Market Odds Stream)
+[CSV Reader: football_data_odds_2017_18.csv]
+   │
+   ├───────────────────────────────┐
+   ▼                               ▼
+[GroupBy: home_team]            [GroupBy: away_team]
+(Sum xpts_home)                 (Sum xpts_away)
+   │                               │
+   └──────────────┬────────────────┘
+                  ▼
+          [Joiner: on team]
+                  │
+                  ▼
+         [Math Formula: market_xPts] ($Sum(xpts_home)$ + $Sum(xpts_away)$)
 ```
 
 ---
@@ -131,9 +153,29 @@ To satisfy the academic requirement of external cross-validation beyond the Wysc
 
 ---
 
-### 5. Statistical Evaluation & Export
+### 5. Market Benchmark Stream (Bookmaker Odds Integration in KNIME)
+1. **`CSV Reader` (`football_data_odds_2017_18.csv`)**:
+   - Loads the 380 match fixtures with pre-match closing odds and fair implied points (`xpts_home`, `xpts_away`).
+2. **`GroupBy (Home)` & `GroupBy (Away)`**:
+   - GroupBy Home: groups on `home_team`, computes `Sum(xpts_home)`.
+   - GroupBy Away: groups on `away_team`, computes `Sum(xpts_away)`.
+3. **`Joiner`**:
+   - Joins home and away aggregates on `home_team = away_team` (Inner Join).
+4. **`Math Formula` (`market_xPts`)**:
+   - Computes total season expected points:
+     ```text
+     $Sum(xpts_home)$ + $Sum(xpts_away)$
+     ```
+   - Appends as column: `market_xPts`.
+5. **Final `Joiner`**:
+   - Joins the main performance metrics table (from the 4th Math Formula) with the market stream on `team = home_team`.
+   - Retains all primary metrics and includes `market_xPts`.
+
+---
+
+### 6. Statistical Evaluation & Export
 1. **`Linear Correlation`**:
-   - Evaluates Pearson correlation coefficients ($r$) and two-tailed $p$-values across `Pts`, `GD`, `xGD`, `GF`, and `xG_for`.
+   - Evaluates pairwise Pearson correlation coefficients ($r$) and two-tailed $p$-values across `Pts`, `GD`, `xGD`, `GF`, `xG_for`, and **`market_xPts`**.
 2. **`CSV Writer`**:
    - Exports the master dataset to `../data/processed/team_xg_table.csv`.
 
@@ -168,19 +210,24 @@ The master table below incorporates official actual performance, model expected 
 
 ---
 
-## 📈 Empirical Correlation Analysis (Testing Hypothesis H3)
+## 📈 Empirical Correlation Analysis (Testing Hypothesis H3 & Market Benchmark)
 
 From the KNIME `Linear Correlation` node ($N = 20$, $df = 18$):
 
 | Pairwise Comparison | Pearson Correlation ($r$) | Coefficient of Determination ($R^2$) | $p$-value | Analytical Interpretation |
 |---|:---:|:---:|:---:|---|
 | **`Pts` vs. `xGD`** | **0.903** | **81.5%** | **$p = 0.000$** | **Hypothesis H3 Confirmed**: Underlying chance creation/concession differential explains over 81% of final league points variance. |
+| **`xGD` vs. `market_xPts`** | **0.944** | **89.1%** | **$p = 0.000$** | **Exceptional Market Alignment**: The shot-level geometric xG model captures nearly 90% of the information priced into pre-match professional betting markets. |
+| **`Pts` vs. `market_xPts`** | **0.936** | **87.6%** | **$p = 0.000$** | High predictive capacity of closing odds on final league point accumulation. |
 | `Pts` vs. `GD` | 0.985 | 97.0% | $p = 0.000$ | Expected mathematical coupling between actual goal difference and league points. |
 | `GF` vs. `xG_for` | 0.957 | 91.6% | $p = 0.000$ | Exceptional fidelity between generated chance quality and total goals scored. |
+| `GD` vs. `market_xPts` | 0.955 | 91.2% | $p = 0.000$ | Goal difference aligns strongly with market expectation. |
 | `GD` vs. `xGD` | 0.947 | 89.7% | $p = 0.000$ | Expected goal differential mirrors actual goal differential across 38 matches. |
 | `GF` vs. `GD` | 0.956 | 91.4% | $p = 0.000$ | Direct alignment between scoring volume and net goal difference. |
 | `GF` vs. `xGD` | 0.944 | 89.1% | $p = 0.000$ | Offensive output strongly dictates overall team balance. |
 | `GD` vs. `xG_for` | 0.938 | 88.0% | $p = 0.000$ | Offensive chance volume translates into overall goal margin. |
+| `xG_for` vs. `market_xPts` | 0.935 | 87.4% | $p = 0.000$ | Attacking chance quality matches market evaluation of offensive strength. |
+| `GF` vs. `market_xPts` | 0.933 | 87.0% | $p = 0.000$ | High correlation between goals scored and market rating. |
 | `Pts` vs. `GF` | 0.932 | 86.9% | $p = 0.000$ | High correlation between scoring and accumulated points. |
 | `Pts` vs. `xG_for` | 0.899 | 80.8% | $p = 0.000$ | Pure offensive chance creation alone accounts for ~81% of points. |
 | `xG_for` vs. `xGD` | 0.970 | 94.1% | $p = 0.000$ | Attacking threat is the dominant component of net chance differential. |
@@ -253,9 +300,10 @@ Crucially, market closing odds corroborate the exact residual anomalies identifi
 ---
 
 ## 📌 Deliverables Summary
-- **KNIME Workflow Archive**: `workflows/05_team_aggregation_and_insights.knwf` (fully validated and runnable).
+- **KNIME Workflow Archive**: `workflows/05_team_aggregation_and_insights.knwf` (fully validated, runnable, with market odds pipeline).
 - **External Raw Datasets**:
   - `data/raw/premier_league_table_2017_18.csv` (official 380-match final table).
   - `data/raw/football_data_odds_2017_18.csv` (pre-match closing odds for all 380 fixtures).
-- **Processed Master Dataset**: `data/processed/team_xg_table.csv` (20 rows $\times$ 16 metrics, including market benchmark).
+  - `data/raw/market_expected_points_2017_18.csv` (aggregated market reference points).
+- **Processed Master Dataset**: `data/processed/team_xg_table.csv` (20 rows $\times$ 15 metrics, generated by KNIME CSV Writer).
 - **Documentation**: `workflows/workflow_05_guide.md` (comprehensive guide with methodology, statistical validation, and market analysis).
