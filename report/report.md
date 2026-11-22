@@ -74,9 +74,9 @@ The workflow transforms the normalized percentage coordinates into metres based 
 
 $$x_{\text{m}} = x_{\text{start}} \times 1.05, \qquad y_{\text{m}} = y_{\text{start}} \times 0.68$$
 
-The Euclidean distance to the goal center at $(105, 34)$ is calculated from these metric coordinates:
+The Euclidean distance to the goal center ($\text{dist}_{\text{goal}}$, corresponding to `dist_goal_m`) at $(105, 34)$ is calculated from these metric coordinates:
 
-$$\text{dist\_goal\_m} = \sqrt{(105 - x_{\text{m}})^2 + (34 - y_{\text{m}})^2}$$
+$$\text{dist}_{\text{goal}} = \sqrt{(105 - x_{\text{m}})^2 + (34 - y_{\text{m}})^2}$$
 
 The visual goal angle subtended by the goal posts (located at $y_1 = 30.34\text{ m}$ and $y_2 = 37.66\text{ m}$ across the width axis at the goal line $x = 105\text{ m}$) indicates how wide the goal appears from the shot position:
 
@@ -114,17 +114,17 @@ The calibration curve (reliability diagram) compares average predicted probabili
 
 The project also aggregates the selected model predictions by team:
 
-$$\text{xGD} = \text{xG\_for} - \text{xG\_against}$$
+$$\text{xGD} = \text{xG}_{\text{for}} - \text{xG}_{\text{against}}$$
 
 Performance residuals decompose team deviation into offensive and defensive components:
 
-$$\text{finishing\_diff} = \text{GF} - \text{xG\_for}$$
+$$\text{Residual}_{\text{finishing}} = \text{GF} - \text{xG}_{\text{for}}$$
 
-$$\text{defending\_diff} = \text{xG\_against} - \text{GA}$$
+$$\text{Residual}_{\text{defending}} = \text{xG}_{\text{against}} - \text{GA}$$
 
-$$\text{net\_residual} = \text{GD} - \text{xGD} = \text{finishing\_diff} + \text{defending\_diff}$$
+$$\text{Residual}_{\text{net}} = \text{GD} - \text{xGD} = \text{Residual}_{\text{finishing}} + \text{Residual}_{\text{defending}}$$
 
-Finishing difference is actual goals scored minus xG for. A positive value indicates that a team scored more goals than its chance quality predicted. A negative value indicates a conversion deficit. Defensive difference is xG against minus actual goals conceded. A positive value indicates goals prevented beyond the model expectation. The net residual combines these two components.
+Finishing difference (`finishing_diff`) is actual goals scored minus xG for. A positive value indicates that a team scored more goals than its chance quality predicted. A negative value indicates a conversion deficit. Defensive difference (`defending_diff`) is xG against minus actual goals conceded. A positive value indicates goals prevented beyond the model expectation. The net residual (`net_residual`) combines these two components.
 
 ## 5. Predictive results
 
@@ -200,11 +200,11 @@ Closing bookmaker odds $(O_H, O_D, O_A)$ from football-data.co.uk are transforme
 
 $$\pi_k = \frac{1}{O_k}, \qquad S = \sum_{j \in \{H, D, A\}} \pi_j, \qquad P_k = \frac{\pi_k}{S}$$
 
-Match expected points ($xPts$) are computed using standard league points weighting:
+Match expected points ($\text{xPts}$) are computed using standard league points weighting:
 
-$$xPts_{\text{Home}} = 3 P_H + 1 P_D, \qquad xPts_{\text{Away}} = 3 P_A + 1 P_D$$
+$$\text{xPts}_{\text{Home}} = 3 P_H + 1 P_D, \qquad \text{xPts}_{\text{Away}} = 3 P_A + 1 P_D$$
 
-Summing home and away expected points across all 38 fixtures yields the season-long market expectation $\text{market\_xPts}$ for each club.
+Summing home and away expected points across all 38 fixtures yields the season-long market expectation $\text{xPts}_{\text{market}}$ (corresponding to `market_xPts`) for each club.
 
 The model's xGD is strongly associated with market expected points. The Pearson correlation is 0.944, and the R-squared value is 89.1 percent. This benchmark is useful because betting markets provide an independent estimate based on a wide range of information before the final outcomes are known.
 
