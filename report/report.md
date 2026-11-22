@@ -114,7 +114,7 @@ These results confirm H2. The random forest does not provide a practical benefit
 
 The figure compares ROC curves for all three models on the 2,960-shot test set.
 
-![ROC Comparison](/report/figures/fig1_roc_comparison.png)
+![ROC comparison](figures/fig1_roc_comparison.png)
 
 The full logistic regression curve is above the random forest over much of the useful range. The improvement over the geometric baseline is modest, which means that distance and angle remain the dominant information.
 
@@ -122,7 +122,7 @@ The full logistic regression curve is above the random forest over much of the u
 
 The calibration figure compares empirical goal rates with predicted probabilities.
 
-![Calibration curve](/report/figures/fig2_calibration_curve.png)
+![Calibration curve](figures/fig2_calibration_curve.png)
 
 The full logistic regression follows the diagonal closely in the more populated probability ranges. The random forest curve is less consistently aligned and has a worse Brier score.
 
@@ -138,7 +138,7 @@ Actual goal difference has a higher correlation with points because goal differe
 
 The scatter plot compares final points with xGD and includes a fitted trend line.
 
-![Points vs xGD](/report/figures/fig3_points_vs_xgd.png)
+![Points vs xGD](figures/fig3_points_vs_xgd.png)
 
 Manchester City is the clearest positive outlier because the club creates very large positive attacking and defensive margins. Manchester United and Tottenham also combine high points with strong positive xGD. Crystal Palace has a positive xGD but a lower league points total, while Southampton and West Bromwich Albion have xGD values that do not match their final positions.
 
@@ -178,7 +178,7 @@ The market assigns Burnley 38.9 expected points, compared with 54 actual points.
 
 The scatter plot compares xGD with market expected points.
 
-![xGD vs market odds](/report/figures/fig4_xgd_vs_market_odds.png)
+![xGD vs market odds](figures/fig4_xgd_vs_market_odds.png)
 
 The close alignment confirms that the event-based model captures patterns also reflected in independent market expectations. It does not prove that the model caused market prices or that market prices are always correct.
 
