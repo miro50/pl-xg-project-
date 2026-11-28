@@ -1,8 +1,10 @@
 # Beyond the Scoreline: An Expected Goals Model for the 2017/18 Premier League
 
 Course Project — **Project 3: Football Analytics**  
-Data Science Course, Jönköping University (Group of 6)  
+Data Science Course, Jönköping University (Group of 5)  
 Framework: **CRISP-DM** | Tool: **KNIME Analytics Platform**
+
+**Project documents:** [Project plan](docs/project_plan.md) | [Contribution log](docs/contribution_log.md)
 
 ---
 
